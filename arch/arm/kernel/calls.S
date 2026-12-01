@@ -385,6 +385,11 @@
 		CALL(sys_syncfs)
 		CALL(sys_sendmmsg)
 /* 375 */	CALL(sys_setns)
+/* GOLDEN_COMPAT */
+/* 376 */	CALL(sys_process_vm_readv)
+		CALL(sys_process_vm_writev)
+		CALL(sys_ni_syscall)
+		CALL(sys_finit_module)
 #ifndef syscalls_counted
 .equ syscalls_padding, ((NR_syscalls + 3) & ~3) - NR_syscalls
 #define syscalls_counted
