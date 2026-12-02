@@ -546,7 +546,7 @@ static int apply_var(struct fb_info *fbi, struct mcde_display_device *ddev)
 		(void) mcde_dss_apply_overlay(ovly, &info);
 
 		num_buffers = var->yres_virtual / var->yres;
-		mcde_dss_update_overlay(ovly, num_buffers == 3);
+		mcde_dss_update_overlay(ovly, num_buffers >= 3) /* GOLDEN_FB4 */;
 	}
 
 apply_var_end:
@@ -650,7 +650,7 @@ static int mcde_fb_pan_display(struct fb_var_screeninfo *var,
 				ret = -1;
 
 			num_buffers = var->yres_virtual / var->yres;
-			if (mcde_dss_update_overlay(ovly, num_buffers == 3))
+			if (mcde_dss_update_overlay(ovly, num_buffers >= 3) /* GOLDEN_FB4 */)
 				ret = -2;
 		}
 	} else {

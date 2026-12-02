@@ -202,7 +202,7 @@ static int display_postregistered_callback(struct notifier_block *nb,
 		return 0;
 
 	mcde_dss_get_native_resolution(ddev, &width, &height);
-	virtual_height = height * 3;
+	virtual_height = height * 4 /* GOLDEN_FB4 */;
 
 
 	/* Create frame buffer */
