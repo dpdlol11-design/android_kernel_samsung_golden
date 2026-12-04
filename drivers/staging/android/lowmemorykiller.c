@@ -43,10 +43,7 @@
 
 static uint32_t lowmem_debug_level = 2;
 static int lowmem_adj[6] = {
-	0,
-	1,
-	6,
-	12,
+	0, 66, 400, 800, /* GOLDEN_R_LMKSCORE: oom_score_adj scale */
 };
 static int lowmem_adj_size = 4;
 static size_t lowmem_minfree[6] = {
@@ -107,10 +104,10 @@ static int lowmem_shrink(struct shrinker *s, struct shrink_control *sc)
 	int rem = 0;
 	int tasksize;
 	int i;
-	int min_adj = OOM_ADJUST_MAX + 1;
+	int min_adj = OOM_SCORE_ADJ_MAX + 1; /* GOLDEN_R_LMKSCORE */
 #ifdef ENHANCED_LMK_ROUTINE
 	int selected_tasksize[LOWMEM_DEATHPENDING_DEPTH] = {0,};
-	int selected_oom_adj[LOWMEM_DEATHPENDING_DEPTH] = {OOM_ADJUST_MAX,};
+	int selected_oom_adj[LOWMEM_DEATHPENDING_DEPTH] = {OOM_SCORE_ADJ_MAX,};
 	int all_selected_oom = 0;
 	int max_selected_oom_idx = 0;
 #else
@@ -160,7 +157,7 @@ static int lowmem_shrink(struct shrinker *s, struct shrink_control *sc)
 		global_page_state(NR_ACTIVE_FILE) +
 		global_page_state(NR_INACTIVE_ANON) +
 		global_page_state(NR_INACTIVE_FILE);
-	if (sc->nr_to_scan <= 0 || min_adj == OOM_ADJUST_MAX + 1) {
+	if (sc->nr_to_scan <= 0 || min_adj == OOM_SCORE_ADJ_MAX + 1) {
 		lowmem_print(5, "lowmem_shrink %lu, %x, return %d\n",
 			     sc->nr_to_scan, sc->gfp_mask, rem);
 		return rem;
@@ -188,7 +185,7 @@ static int lowmem_shrink(struct shrinker *s, struct shrink_control *sc)
 			task_unlock(p);
 			continue;
 		}
-		oom_adj = sig->oom_adj;
+		oom_adj = sig->oom_score_adj; /* GOLDEN_R_LMKSCORE: Android 11 uses oom_score_adj */
 		if (oom_adj < min_adj) {
 			task_unlock(p);
 			continue;
