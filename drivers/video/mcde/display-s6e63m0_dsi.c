@@ -45,7 +45,8 @@
 
 // TODO: We must investigate the real origin of the screen tearing issue,
 // this is just a dirty hack I don't like anywhere
-#define VID_MODE_REFRESH_RATE 65
+extern int golden_refresh_hz; /* GOLDEN_R_REFRESH (mcde_fb.c) */
+#define VID_MODE_REFRESH_RATE 60 /* GOLDEN_R_60HZ: was 65 (tearing hack, fixed by GOLDEN_SYNC_WAIT) */
 
 //#undef dev_dbg
 //#define dev_dbg dev_info
@@ -963,7 +964,8 @@ static int s6e63m0_dsi_try_video_mode(struct mcde_display_device *ddev,
 		/* -445681 display padding */
 
 
-		pclk = 1000000000 / VID_MODE_REFRESH_RATE;
+		pclk = 1000000000 / ((golden_refresh_hz >= 50 && golden_refresh_hz <= 70) ?
+			golden_refresh_hz : VID_MODE_REFRESH_RATE); /* GOLDEN_R_REFRESH */
 		pclk /= video_mode->xres + video_mode->xres_padding + video_mode->hsw + video_mode->hbp +
 								video_mode->hfp;
 		pclk *= 1000;

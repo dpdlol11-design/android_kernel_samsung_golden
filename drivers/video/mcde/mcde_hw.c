@@ -3150,10 +3150,14 @@ static void stop_channel_if_needed(struct mcde_chnl_state *chnl)
 	prev_ovly1_yuv = ovly1_yuv;
 }
 
+extern bool golden_sync_update; /* GOLDEN_SYNC_UPDATE (mcde_fb.c) */
 static int _mcde_chnl_update(struct mcde_chnl_state *chnl,
 					bool tripple_buffer)
 {
 	int curr_vcmp_cnt;
+	/* GOLDEN_SYNC_UPDATE: test switch - 1 = never queue, wait for the previous update */
+	if (golden_sync_update)
+		tripple_buffer = false;
 
 	dev_vdbg(&mcde_dev->dev, "%s\n", __func__);
 
@@ -3219,6 +3223,11 @@ static int _mcde_chnl_update(struct mcde_chnl_state *chnl,
 				"Ovly1 registers dirty after update. %d.%d",
 				chnl->ovly1->regs.dirty,
 				chnl->ovly1->regs.dirty_buf);
+
+	/* GOLDEN_SYNC_WAIT: video mode - return only when the panel has finished the scan of the
+	 * previous buffer, so Android never draws into a buffer that is still on screen */
+	if (golden_sync_update && chnl->port.update_auto_trig)
+		(void)wait_for_vcmp(chnl);
 
 	dev_vdbg(&mcde_dev->dev, "Channel updated, chnl=%d\n", chnl->id);
 	return 0;

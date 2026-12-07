@@ -25,6 +25,14 @@
 
 #include <video/mcde_fb.h>
 
+/* GOLDEN_SYNC_UPDATE: 1 = wait for the previous panel update (no queued updates) */
+#include <linux/moduleparam.h>
+bool golden_sync_update = 1; /* used by mcde_hw.c - GOLDEN_SYNC_WAIT on by default */
+module_param(golden_sync_update, bool, 0644);
+/* GOLDEN_R_REFRESH: panel refresh rate (Developer options, applied by hwcomposer) */
+int golden_refresh_hz = 60;
+module_param(golden_refresh_hz, int, 0644);
+
 #define MCDE_FB_BPP_MAX		16
 #define MCDE_FB_VXRES_MAX	1920
 #define MCDE_FB_VYRES_MAX	2160
@@ -546,7 +554,7 @@ static int apply_var(struct fb_info *fbi, struct mcde_display_device *ddev)
 		(void) mcde_dss_apply_overlay(ovly, &info);
 
 		num_buffers = var->yres_virtual / var->yres;
-		mcde_dss_update_overlay(ovly, num_buffers >= 3) /* GOLDEN_FB4 */;
+		mcde_dss_update_overlay(ovly, num_buffers >= 3 && !golden_sync_update) /* GOLDEN_FB4 */;
 	}
 
 apply_var_end:
@@ -650,7 +658,7 @@ static int mcde_fb_pan_display(struct fb_var_screeninfo *var,
 				ret = -1;
 
 			num_buffers = var->yres_virtual / var->yres;
-			if (mcde_dss_update_overlay(ovly, num_buffers >= 3) /* GOLDEN_FB4 */)
+			if (mcde_dss_update_overlay(ovly, num_buffers >= 3 && !golden_sync_update) /* GOLDEN_FB4 */)
 				ret = -2;
 		}
 	} else {
