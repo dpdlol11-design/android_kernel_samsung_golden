@@ -156,7 +156,7 @@ void request_suspend_state(suspend_state_t new_state)
 
 	spin_lock_irqsave(&state_lock, irqflags);
 	old_sleep = state & SUSPEND_REQUESTED;
-	if (debug_mask & DEBUG_USER_STATE) {
+	if ((debug_mask & DEBUG_USER_STATE) && new_state != requested_suspend_state) { /* GOLDEN_R_QUIETSUSPEND */
 		struct timespec ts;
 		struct rtc_time tm;
 		getnstimeofday(&ts);

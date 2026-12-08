@@ -889,6 +889,7 @@ static int __exit shrm_remove(struct platform_device *pdev)
  * If ca_wake = 1 (high), modem comm. is on-going; don't suspend
  * If ca_wake = 0 (low), no comm. with modem on-going.Allow suspend
  */
+extern int golden_shrm_modem_booted(void);
 int u8500_shrm_suspend(struct device *dev)
 {
 	struct platform_device *pdev = to_platform_device(dev);
@@ -944,7 +945,11 @@ int u8500_shrm_suspend(struct device *dev)
 	}
 
 	/* if ca_wake_req is high, prevent system suspend */
-	if (!get_ca_wake_req_state()) {
+	/* GOLDEN_R_MODEMSLEEP: a modem that never booted can't need the link */
+	if (!get_ca_wake_req_state() || !golden_shrm_modem_booted()) {
+		static int golden_told;
+		if (!golden_shrm_modem_booted() && !golden_told++)
+			dev_info(shrm->dev, "GOLDEN: modem not booted - not blocking suspend\n");
 #ifdef CONFIG_U8500_SHRM_DEFAULT_NET
 		err = shrm_suspend_netdev(shrm->ndev);
 #endif

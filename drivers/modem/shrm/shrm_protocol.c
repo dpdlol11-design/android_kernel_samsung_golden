@@ -1635,3 +1635,9 @@ u8 get_boot_state()
 {
 	return boot_state;
 }
+
+/* GOLDEN_R_MODEMSLEEP: has the modem finished its boot handshake? */
+int golden_shrm_modem_booted(void)
+{
+	return boot_state == BOOT_DONE;
+}
